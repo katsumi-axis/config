@@ -50,6 +50,17 @@ in
     enable = true;
     package = pkgs.nixVersions.latest;
     settings.experimental-features = "nix-command flakes";
+    # Keep the store from filling the disk: weekly GC of old generations and store dedup.
+    gc = {
+      automatic = true;
+      interval = {
+        Weekday = 0;
+        Hour = 3;
+        Minute = 0;
+      };
+      options = "--delete-older-than 14d";
+    };
+    optimise.automatic = true;
   };
 
   launchd.daemons.nix-daemon.serviceConfig.RunAtLoad = true;
@@ -92,9 +103,7 @@ in
     jq
     pinentry_mac
     ripgrep
-    cargo
     ruby
-    rustc
     rustup
     uv
     vim

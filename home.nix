@@ -5,14 +5,11 @@
 
   home.sessionPath = [
     "/usr/local/bin"
-    "/opt/homebrew/bin"
     "$HOME/Library/pnpm"
     "$HOME/.local/bin"
   ];
 
   home.sessionVariables = {
-    ANDROID_HOME = "${config.home.homeDirectory}/Library/Android/sdk";
-    ANDROID_SDK_ROOT = "${config.home.homeDirectory}/Library/Android/sdk";
     COCOAPODS_DISABLE_STATS = "1";
   };
 
@@ -80,7 +77,7 @@
       gbd = "git branch -d";
       gco = "git checkout";
       gcob = "git checkout -b";
-      gcm = "git checkout master";
+      gcm = "git checkout main";
       glg = "git log --graph --name-status";
       gsta = "git stash";
       gstal = "git stash list";
@@ -96,8 +93,8 @@
       gcam = "git commit --amend";
       gl = "git pull origin B";
       gp = "git push origin B";
-      gpom = "git push origin master";
-      glom = "git pull origin master";
+      gpom = "git push origin main";
+      glom = "git pull origin main";
       gce = "git commit --allow-empty -m \"make pull request\"";
 
       fig = "docker-compose";
@@ -197,10 +194,6 @@
       }
 
       eval "$(/opt/homebrew/bin/brew shellenv)"
-
-      if command -v anyenv >/dev/null 2>&1; then
-        eval "$(anyenv init -)"
-      fi
 
       if [[ -f ~/.secrets ]]; then
         source ~/.secrets
