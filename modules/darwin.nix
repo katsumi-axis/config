@@ -59,26 +59,6 @@ in
       allowUnfree = true;
       android_sdk.accept_license = true;
     };
-    overlays = [
-      (final: prev: {
-        harfbuzz =
-          if prev.stdenv.hostPlatform.isDarwin && prev.harfbuzz.version == "14.5.1" then
-            prev.harfbuzz.overrideAttrs (old: {
-              postPatch = (old.postPatch or "") + ''
-                # CoreText produces a ligature for the HarfBust test font on this Mac.
-                substituteInPlace test/shape/data/in-house/tests/harfbust.tests \
-                  --replace-fail '@shapers=ot,coretext' '@shapers=ot'
-              '';
-            })
-          else
-            prev.harfbuzz;
-
-        direnv = prev.direnv.overrideAttrs (_: {
-          # direnv's zsh test can hang during local darwin-rebuild source builds.
-          doCheck = false;
-        });
-      })
-    ];
   };
 
   networking.hostName = hostname;
@@ -107,38 +87,7 @@ in
     gh
     git
     git-lfs
-    godot_4-mono
-    (pkgs.runCommand "godot-mono-app" { } ''
-      app="$out/Applications/Godot Mono.app"
-      mkdir -p "$app/Contents/MacOS"
-
-      cat > "$app/Contents/Info.plist" <<EOF
-      <?xml version="1.0" encoding="UTF-8"?>
-      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-      <plist version="1.0">
-      <dict>
-        <key>CFBundleDisplayName</key>
-        <string>Godot Mono</string>
-        <key>CFBundleExecutable</key>
-        <string>godot-mono-launcher</string>
-        <key>CFBundleIdentifier</key>
-        <string>org.godotengine.GodotMono.Nix</string>
-        <key>CFBundleName</key>
-        <string>Godot Mono</string>
-        <key>CFBundlePackageType</key>
-        <string>APPL</string>
-        <key>NSHighResolutionCapable</key>
-        <true/>
-      </dict>
-      </plist>
-      EOF
-
-      cat > "$app/Contents/MacOS/godot-mono-launcher" <<EOF
-      #!${pkgs.bash}/bin/bash
-      exec ${pkgs.godot_4-mono}/bin/godot-mono "\$@"
-      EOF
-      chmod +x "$app/Contents/MacOS/godot-mono-launcher"
-    '')
+    google-cloud-sdk
     gnupg
     jq
     pinentry_mac
@@ -181,6 +130,11 @@ in
 
   system.activationScripts.postActivation.text = ''
     ln -sf ${pkgs.cocoapods}/bin/pod /usr/local/bin/pod
+
+    # Expose Node tools to GUI apps (e.g. MCP servers spawned via npx), which don't inherit the Nix PATH.
+    for tool in node npx; do
+      ln -sf ${pkgs.nodejs_24}/bin/$tool /usr/local/bin/$tool
+    done
 
     rustup="${pkgs.rustup}/bin/rustup"
     if [ -x "$rustup" ]; then
@@ -267,6 +221,7 @@ in
       "notion"
       "codex"
       "codex-app"
+      "grok-bot"
       "tradingview"
       "karabiner-elements"
       "lm-studio"
